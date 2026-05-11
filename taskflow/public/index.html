@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Team Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-bg">
+      <div class="auth-grid"></div>
+      <div class="auth-orb auth-orb--1"></div>
+      <div class="auth-orb auth-orb--2"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">TaskFlow</span>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="signup">Sign Up</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@company.com" required />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn--primary btn--full">Sign In →</button>
+        <p class="auth-hint">Demo: admin@taskflow.com / admin123</p>
+      </form>
+
+      <form id="signup-form" class="auth-form hidden">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Alex Johnson" required />
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@company.com" required />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Min 6 characters" required />
+        </div>
+        <div class="field-group">
+          <label>Role</label>
+          <select id="signup-role">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div id="signup-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn--primary btn--full">Create Account →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app" class="app hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <span class="logo-icon">⬡</span>
+          <span class="logo-text">TaskFlow</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">◈</span><span class="nav-label">Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-page="projects">
+          <span class="nav-icon">◫</span><span class="nav-label">Projects</span>
+        </a>
+        <a href="#" class="nav-item" data-page="tasks">
+          <span class="nav-icon">◉</span><span class="nav-label">My Tasks</span>
+        </a>
+        <a href="#" class="nav-item admin-only hidden" data-page="team">
+          <span class="nav-icon">◎</span><span class="nav-label">Team</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip" id="user-chip">
+          <img class="user-avatar" id="nav-avatar" src="" alt="" />
+          <div class="user-info">
+            <span class="user-name" id="nav-name">—</span>
+            <span class="user-role" id="nav-role">—</span>
+          </div>
+        </div>
+        <button class="btn-icon" id="logout-btn" title="Logout">⏻</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main" id="main-content">
+      <!-- Dashboard Page -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-sub" id="dashboard-greeting">Good morning</p>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card stat-card--total">
+            <div class="stat-icon">◈</div>
+            <div class="stat-body">
+              <div class="stat-num" id="stat-total">—</div>
+              <div class="stat-label">Total Tasks</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--progress">
+            <div class="stat-icon">◉</div>
+            <div class="stat-body">
+              <div class="stat-num" id="stat-progress">—</div>
+              <div class="stat-label">In Progress</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--done">
+            <div class="stat-icon">✓</div>
+            <div class="stat-body">
+              <div class="stat-num" id="stat-done">—</div>
+              <div class="stat-label">Completed</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--overdue">
+            <div class="stat-icon">!</div>
+            <div class="stat-body">
+              <div class="stat-num" id="stat-overdue">—</div>
+              <div class="stat-label">Overdue</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--mine">
+            <div class="stat-icon">◎</div>
+            <div class="stat-body">
+              <div class="stat-num" id="stat-mine">—</div>
+              <div class="stat-label">Assigned to Me</div>
+            </div>
+          </div>
+          <div class="stat-card stat-card--projects">
+            <div class="stat-icon">◫</div>
+            <div class="stat-body">
+              <div class="stat-num" id="stat-projects">—</div>
+              <div class="stat-label">Projects</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dash-panel">
+            <h2 class="panel-title">My Tasks</h2>
+            <div id="my-tasks-list" class="task-list"></div>
+          </div>
+          <div class="dash-panel">
+            <h2 class="panel-title">⚠ Overdue</h2>
+            <div id="overdue-tasks-list" class="task-list"></div>
+          </div>
+          <div class="dash-panel dash-panel--wide">
+            <h2 class="panel-title">Recent Activity</h2>
+            <div id="activity-list" class="activity-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects Page -->
+      <section id="page-projects" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Projects</h1>
+            <p class="page-sub">Manage your team projects</p>
+          </div>
+          <button class="btn btn--primary" id="new-project-btn">+ New Project</button>
+        </div>
+        <div class="projects-grid" id="projects-grid"></div>
+      </section>
+
+      <!-- Project Detail Page -->
+      <section id="page-project-detail" class="page">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:12px">
+            <button class="btn-back" id="back-to-projects">← Back</button>
+            <div>
+              <h1 class="page-title" id="detail-project-name">Project</h1>
+              <p class="page-sub" id="detail-project-desc"></p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn--ghost admin-project-only" id="edit-project-btn">Edit</button>
+            <button class="btn btn--primary" id="new-task-btn">+ New Task</button>
+          </div>
+        </div>
+
+        <div class="kanban-tabs">
+          <button class="kanban-tab active" data-view="board">Board</button>
+          <button class="kanban-tab" data-view="list">List</button>
+          <button class="kanban-tab" data-view="members">Members</button>
+        </div>
+
+        <div id="kanban-board" class="kanban-board">
+          <div class="kanban-col" data-status="todo">
+            <div class="kanban-col-header"><span class="col-dot col-dot--todo"></span>To Do <span class="col-count" id="count-todo">0</span></div>
+            <div class="kanban-cards" id="col-todo" data-status="todo"></div>
+          </div>
+          <div class="kanban-col" data-status="in_progress">
+            <div class="kanban-col-header"><span class="col-dot col-dot--progress"></span>In Progress <span class="col-count" id="count-in_progress">0</span></div>
+            <div class="kanban-cards" id="col-in_progress" data-status="in_progress"></div>
+          </div>
+          <div class="kanban-col" data-status="review">
+            <div class="kanban-col-header"><span class="col-dot col-dot--review"></span>Review <span class="col-count" id="count-review">0</span></div>
+            <div class="kanban-cards" id="col-review" data-status="review"></div>
+          </div>
+          <div class="kanban-col" data-status="done">
+            <div class="kanban-col-header"><span class="col-dot col-dot--done"></span>Done <span class="col-count" id="count-done">0</span></div>
+            <div class="kanban-cards" id="col-done" data-status="done"></div>
+          </div>
+        </div>
+
+        <div id="task-list-view" class="hidden">
+          <table class="task-table">
+            <thead><tr><th>Task</th><th>Priority</th><th>Assignee</th><th>Due Date</th><th>Status</th><th></th></tr></thead>
+            <tbody id="task-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="members-view" class="members-view hidden">
+          <div class="members-header">
+            <h3>Project Members</h3>
+            <button class="btn btn--primary admin-project-only" id="add-member-btn">+ Add Member</button>
+          </div>
+          <div id="members-list" class="members-list"></div>
+        </div>
+      </section>
+
+      <!-- My Tasks Page -->
+      <section id="page-tasks" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">My Tasks</h1>
+            <p class="page-sub">Tasks assigned to you</p>
+          </div>
+          <div class="filter-bar">
+            <select id="task-filter-status" class="filter-select">
+              <option value="">All Status</option>
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="review">Review</option>
+              <option value="done">Done</option>
+            </select>
+            <select id="task-filter-priority" class="filter-select">
+              <option value="">All Priority</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div id="my-tasks-full" class="task-list task-list--full"></div>
+      </section>
+
+      <!-- Team Page (Admin) -->
+      <section id="page-team" class="page">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Team</h1>
+            <p class="page-sub">Manage all users</p>
+          </div>
+        </div>
+        <div id="team-list" class="team-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <!-- Project Modal -->
+    <div id="project-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="project-modal-title">New Project</h3>
+        <button class="modal-close">✕</button>
+      </div>
+      <form id="project-form">
+        <div class="field-group">
+          <label>Project Name *</label>
+          <input type="text" id="proj-name" placeholder="e.g. Website Redesign" required />
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea id="proj-desc" placeholder="What is this project about?" rows="3"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Status</label>
+            <select id="proj-status">
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Due Date</label>
+            <input type="date" id="proj-due" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Color</label>
+          <div class="color-picker" id="color-picker">
+            <div class="color-dot active" data-color="#6366f1" style="background:#6366f1"></div>
+            <div class="color-dot" data-color="#f43f5e" style="background:#f43f5e"></div>
+            <div class="color-dot" data-color="#10b981" style="background:#10b981"></div>
+            <div class="color-dot" data-color="#f59e0b" style="background:#f59e0b"></div>
+            <div class="color-dot" data-color="#3b82f6" style="background:#3b82f6"></div>
+            <div class="color-dot" data-color="#8b5cf6" style="background:#8b5cf6"></div>
+            <div class="color-dot" data-color="#ec4899" style="background:#ec4899"></div>
+            <div class="color-dot" data-color="#14b8a6" style="background:#14b8a6"></div>
+          </div>
+        </div>
+        <div id="project-form-error" class="form-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="task-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3 id="task-modal-title">New Task</h3>
+        <button class="modal-close">✕</button>
+      </div>
+      <form id="task-form">
+        <div class="field-group">
+          <label>Task Title *</label>
+          <input type="text" id="task-title" placeholder="What needs to be done?" required />
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea id="task-desc" placeholder="Add details..." rows="3"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Status</label>
+            <select id="task-status">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="review">Review</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Assignee</label>
+            <select id="task-assignee"><option value="">Unassigned</option></select>
+          </div>
+          <div class="field-group">
+            <label>Due Date</label>
+            <input type="date" id="task-due" />
+          </div>
+        </div>
+        <div id="task-form-error" class="form-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Task Detail Modal -->
+    <div id="task-detail-modal" class="modal modal--wide hidden">
+      <div class="modal-header">
+        <div style="flex:1">
+          <div class="task-detail-meta" id="task-detail-meta"></div>
+          <h3 id="task-detail-title"></h3>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn--ghost btn--sm" id="task-edit-btn">Edit</button>
+          <button class="btn btn--danger btn--sm" id="task-delete-btn">Delete</button>
+          <button class="modal-close">✕</button>
+        </div>
+      </div>
+      <div class="task-detail-body">
+        <div class="task-detail-main">
+          <div class="task-detail-info" id="task-detail-info"></div>
+          <div class="task-detail-desc" id="task-detail-desc"></div>
+          <div class="task-status-changer">
+            <label>Status</label>
+            <div class="status-buttons" id="status-buttons"></div>
+          </div>
+        </div>
+        <div class="task-detail-sidebar">
+          <h4>Comments</h4>
+          <div class="comments-list" id="comments-list"></div>
+          <form id="comment-form" class="comment-form">
+            <textarea id="comment-input" placeholder="Add a comment..." rows="2"></textarea>
+            <button type="submit" class="btn btn--primary btn--sm">Post</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Member Modal -->
+    <div id="member-modal" class="modal hidden">
+      <div class="modal-header">
+        <h3>Add Team Member</h3>
+        <button class="modal-close">✕</button>
+      </div>
+      <form id="member-form">
+        <div class="field-group">
+          <label>User Email *</label>
+          <input type="email" id="member-email" placeholder="colleague@company.com" required />
+        </div>
+        <div class="field-group">
+          <label>Project Role</label>
+          <select id="member-role">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div id="member-form-error" class="form-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn--primary">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
